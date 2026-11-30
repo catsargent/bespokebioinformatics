@@ -28,6 +28,7 @@
   });
 
   // Contact form: send in the background and show a confirmation message
+  var loadedAt = Date.now();
   document.querySelectorAll('form.form').forEach(function (form) {
     var status = form.querySelector('.form-status');
     form.addEventListener('submit', function (e) {
@@ -35,7 +36,9 @@
       e.preventDefault();
       var btn = form.querySelector('button[type=submit]');
       btn.disabled = true; status.textContent = 'Sending…';
-      fetch(form.action, { method: 'POST', body: new FormData(form) })
+      var data = new FormData(form);
+      data.append('_e', String(Date.now() - loadedAt));   // ms between page load and submit (anti-spam check)
+      fetch(form.action, { method: 'POST', body: data })
         .then(function (r) { return r.json(); })
         .then(function (d) {
           if (d && d.ok) { form.reset(); status.textContent = 'Thanks for submitting!'; }
